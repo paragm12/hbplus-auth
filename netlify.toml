@@ -1,0 +1,22 @@
+[build]
+  command = "npx expo export --platform web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every path (e.g. /dashboard typed directly) serves index.html,
+# then the client-side route guard decides whether to show it or redirect to /login.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Required so the Google sign-in popup can report back to this window.
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"

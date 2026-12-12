@@ -1,0 +1,57 @@
+rules_version = '2';
+
+// Server-side enforcement of the domain restriction and roles.
+// Even if someone bypasses the client UI, Firestore only serves data to
+// verified @hbplus.fit Google accounts. Change the regex below if you change
+// EXPO_PUBLIC_ALLOWED_DOMAIN.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAllowedDomain() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email.lower().matches('^[^@]+@hbplus[.]fit$');
+    }
+
+    function isAdmin() {
+      return isAllowedDomain()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      // A member can read their own profile; admins can read everyone's.
+      allow get: if isAllowedDomain() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      // First login: a member creates their own profile, always as "user".
+      allow create: if isAllowedDomain()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'user'
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLoginAt']);
+
+      allow update: if isAllowedDomain() && (
+        // Members may refresh their own display fields, never their role.
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['displayName', 'photoURL', 'lastLoginAt']))
+        ||
+        // Admins may change another member's role (not their own).
+        (isAdmin()
+          && request.auth.uid != uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+          && request.resource.data.role in ['admin', 'user'])
+      );
+
+      allow delete: if false;
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
