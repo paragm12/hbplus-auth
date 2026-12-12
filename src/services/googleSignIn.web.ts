@@ -1,21 +1,17 @@
 import { GoogleAuthProvider, signInWithPopup, type User } from 'firebase/auth';
 
-import { HOSTED_DOMAIN_HINT } from '@/config/auth';
 import { auth } from '@/lib/firebase';
 
 /**
  * Web: Google sign-in via Firebase's popup flow.
- * `hd` asks Google to show only accounts from the allowed Workspace domain.
- * It is a UI hint only; the real check happens after sign-in (see AuthContext).
+ * Any Google account can be chosen here. The domain is checked after sign-in
+ * (see AuthContext), so other accounts see the app's own "Access restricted" error.
  */
 export function useGoogleSignIn() {
   const signIn = async (): Promise<User | null> => {
     if (!auth) throw new Error('Firebase is not configured.');
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({
-      prompt: 'select_account',
-      ...(HOSTED_DOMAIN_HINT ? { hd: HOSTED_DOMAIN_HINT } : {}),
-    });
+    provider.setCustomParameters({ prompt: 'select_account' });
     const { user } = await signInWithPopup(auth, provider);
     return user;
   };

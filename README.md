@@ -125,8 +125,8 @@ Every new user is created with `role: "user"`, and the rules forbid users from c
  ┌──────────────┐  click "Login with Google"
  │  Login page  │─────────────────────────────┐
  └──────────────┘                              ▼
-                         Web:    Firebase signInWithPopup(GoogleAuthProvider, hd=hbplus.fit)
-                         Native: Google Sign-In SDK (hostedDomain=hbplus.fit)
+                         Web:    Firebase signInWithPopup(GoogleAuthProvider)
+                         Native: Google Sign-In SDK
                                  → Google ID token → signInWithCredential()
                                                │
                                                ▼
@@ -152,10 +152,9 @@ Every new user is created with `role: "user"`, and the rules forbid users from c
 
 ## How the domain restriction works
 
-The restriction is applied in **three layers**, so it doesn't rely on the UI alone:
+Google's sign-in page accepts any Google account, so that people using the wrong account see the app's own error message. The domain is then checked in **two layers**:
 
-1. **Google account chooser hint (UX):** the `hd=hbplus.fit` parameter asks Google to offer only Workspace accounts from that domain. This is only a hint, because it can be tampered with, so it is never trusted.
-2. **Client-side gate (app):** `isAllowedEmail()` in `src/utils/domain.ts` normalises the email, requires exactly one `@`, and compares the **entire** domain after it to `hbplus.fit`. So:
+1. **Client-side gate (app):** `isAllowedEmail()` in `src/utils/domain.ts` normalises the email, requires exactly one `@`, and compares the **entire** domain after it to `hbplus.fit`. So:
    | Email | Result |
    | --- | --- |
    | `example@hbplus.fit` | ✅ allowed |
@@ -166,7 +165,7 @@ The restriction is applied in **three layers**, so it doesn't rely on the UI alo
    | `example@sub.hbplus.fit` | ❌ rejected |
 
    The email must also be **verified** by Google. On failure the Firebase session is signed out at once and the error message is shown.
-3. **Server-side gate (Firestore rules):** `firestore.rules` only allows reads and writes when the Firebase ID token says `email_verified == true`, the sign-in provider is `google.com`, and the email matches `^[^@]+@hbplus[.]fit$`. Even with a modified client, a non-domain account gets **no data**. The rules also stop users from giving themselves the `admin` role.
+2. **Server-side gate (Firestore rules):** `firestore.rules` only allows reads and writes when the Firebase ID token says `email_verified == true`, the sign-in provider is `google.com`, and the email matches `^[^@]+@hbplus[.]fit$`. Even with a modified client, a non-domain account gets **no data**. The rules also stop users from giving themselves the `admin` role.
 
 To use a different domain, set `EXPO_PUBLIC_ALLOWED_DOMAIN` and update the regex in `firestore.rules`.
 

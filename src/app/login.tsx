@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ErrorBanner } from '@/components/ErrorBanner';
 import { GoogleButton } from '@/components/GoogleButton';
 import { Logo } from '@/components/Logo';
-import { ALLOWED_DOMAIN, HOSTED_DOMAIN_HINT } from '@/config/auth';
+import { ALLOWED_DOMAIN } from '@/config/auth';
 import { useAuth } from '@/context/AuthContext';
 import { colors, font, radius, shadow, space } from '@/theme';
 
@@ -62,7 +62,7 @@ export default function LoginScreen() {
             <View style={styles.divider} />
             <Text style={[font.small, { textAlign: 'center' }]}>
               Only accounts ending in @{ALLOWED_DOMAIN} can access this workspace.
-              {HOSTED_DOMAIN_HINT ? '\nPersonal Gmail accounts will be rejected.' : ''}
+              {ALLOWED_DOMAIN !== 'gmail.com' ? '\nPersonal Gmail accounts will be rejected.' : ''}
             </Text>
           </View>
         </ScrollView>

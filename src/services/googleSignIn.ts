@@ -6,17 +6,14 @@ import {
 } from '@react-native-google-signin/google-signin';
 import { GoogleAuthProvider, signInWithCredential, type User } from 'firebase/auth';
 
-import { HOSTED_DOMAIN_HINT } from '@/config/auth';
 import { googleClientIds } from '@/config/firebaseConfig';
 import { auth } from '@/lib/firebase';
 
 // The Web client ID makes Google issue an ID token whose audience Firebase
-// accepts. `hostedDomain` limits the account picker to the allowed domain
-// (UI hint only; the real check happens after sign-in in AuthContext).
+// accepts. The allowed domain is checked after sign-in (see AuthContext).
 GoogleSignin.configure({
   webClientId: googleClientIds.web,
   iosClientId: googleClientIds.ios,
-  hostedDomain: HOSTED_DOMAIN_HINT,
 });
 
 /**
