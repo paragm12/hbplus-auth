@@ -5,7 +5,7 @@ One codebase runs on **Android, iOS and the web**. Users sign in with Google, an
 
 > Access restricted. Please login using your official domain email.
 
-- **Live demo:** `https://<your-site>.netlify.app` _(add your Netlify URL here after deploying)_
+- **Live demo:** https://hbplus-auth-aonu.netlify.app
 - **Pages:** Login (`/login`), Dashboard (`/dashboard`), Admin (`/admin`, admins only)
 
 ---
@@ -75,7 +75,7 @@ Platform-specific files (`*.web.ts`) are picked automatically by Metro, so the w
 
 ### 2. Install
 ```bash
-git clone <this-repo>
+git clone https://github.com/paragm12/hbplus-auth.git
 cd hbplus-auth
 npm install
 cp .env.example .env
